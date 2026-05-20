@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Customer Churn Predictor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; color: #333; }
+    header { background: #1a73e8; color: white; padding: 20px 40px; }
+    header h1 { font-size: 1.6rem; }
+    header p { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; }
+    .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+    .card { background: white; border-radius: 10px; padding: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 24px; }
+    .card h2 { font-size: 1.1rem; color: #1a73e8; margin-bottom: 20px; border-bottom: 2px solid #e8f0fe; padding-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 12px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+    input, select { padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; transition: border 0.2s; }
+    input:focus, select:focus { outline: none; border-color: #1a73e8; }
+    button { width: 100%; padding: 14px; background: #1a73e8; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px; transition: background 0.2s; }
+    button:hover { background: #1558b0; }
+    button:disabled { background: #aaa; cursor: not-allowed; }
+    .result { display: none; border-radius: 10px; padding: 24px; margin-top: 20px; }
+    .result.high { background: #fde8e8; border: 2px solid #e53935; }
+    .result.medium { background: #fff8e1; border: 2px solid #fb8c00; }
+    .result.low { background: #e8f5e9; border: 2px solid #43a047; }
+    .result h3 { font-size: 1.3rem; margin-bottom: 8px; }
+    .result.high h3 { color: #c62828; }
+    .result.medium h3 { color: #e65100; }
+    .result.low h3 { color: #2e7d32; }
+    .prob { font-size: 2.5rem; font-weight: 800; margin: 10px 0; }
+    .result.high .prob { color: #c62828; }
+    .result.medium .prob { color: #e65100; }
+    .result.low .prob { color: #2e7d32; }
+    .rec { margin-top: 12px; padding: 12px 16px; background: rgba(255,255,255,0.7); border-radius: 6px; font-size: 14px; line-height: 1.6; }
+    .rec strong { display: block; margin-bottom: 4px; }
+    .loading { text-align: center; padding: 20px; color: #666; display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🔮 Customer Churn Predictor</h1>
+  <p>Enter customer details to predict churn probability and get actionable recommendations</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>👤 Customer Information</h2>
+    <div class="grid">
+      <div class="field">
+        <label>Gender</label>
+        <select id="gender"><option>Male</option><option>Female</option></select>
+      </div>
+      <div class="field">
+        <label>Senior Citizen</label>
+        <select id="SeniorCitizen"><option value="0">No</option><option value="1">Yes</option></select>
+      </div>
+      <div class="field">
+        <label>Partner</label>
+        <select id="Partner"><option>Yes</option><option>No</option></select>
+      </div>
+      <div class="field">
+        <label>Dependents</label>
+        <select id="Dependents"><option>Yes</option><option>No</option></select>
+      </div>
+      <div class="field">
+        <label>Tenure (months)</label>
+        <input type="number" id="tenure" value="12" min="0" max="72"/>
+      </div>
+      <div class="field">
+        <label>Monthly Charges (₹)</label>
+        <input type="number" id="MonthlyCharges" value="65.5" step="0.1"/>
+      </div>
+      <div class="field">
+        <label>Total Charges (₹)</label>
+        <input type="number" id="TotalCharges" value="800" step="0.1"/>
+      </div>
+      <div class="field">
+        <label>Contract Type</label>
+        <select id="Contract">
+          <option>Month-to-month</option>
+          <option>One year</option>
+          <option>Two year</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📡 Services</h2>
+    <div class="grid">
+      <div class="field">
+        <label>Phone Service</label>
+        <select id="PhoneService"><option>Yes</option><option>No</option></select>
+      </div>
+      <div class="field">
+        <label>Multiple Lines</label>
+        <select id="MultipleLines"><option>Yes</option><option>No</option><option>No phone service</option></select>
+      </div>
+      <div class="field">
+        <label>Internet Service</label>
+        <select id="InternetService"><option>Fiber optic</option><option>DSL</option><option>No</option></select>
+      </div>
+      <div class="field">
+        <label>Online Security</label>
+        <select id="OnlineSecurity"><option>Yes</option><option>No</option><option>No internet service</option></select>
+      </div>
+      <div class="field">
+        <label>Online Backup</label>
+        <select id="OnlineBackup"><option>Yes</option><option>No</option><option>No internet service</option></select>
+      </div>
+      <div class="field">
+        <label>Device Protection</label>
+        <select id="DeviceProtection"><option>Yes</option><option>No</option><option>No internet service</option></select>
+      </div>
+      <div class="field">
+        <label>Tech Support</label>
+        <select id="TechSupport"><option>Yes</option><option>No</option><option>No internet service</option></select>
+      </div>
+      <div class="field">
+        <label>Streaming TV</label>
+        <select id="StreamingTV"><option>Yes</option><option>No</option><option>No internet service</option></select>
+      </div>
+      <div class="field">
+        <label>Streaming Movies</label>
+        <select id="StreamingMovies"><option>Yes</option><option>No</option><option>No internet service</option></select>
+      </div>
+      <div class="field">
+        <label>Paperless Billing</label>
+        <select id="PaperlessBilling"><option>Yes</option><option>No</option></select>
+      </div>
+      <div class="field">
+        <label>Payment Method</label>
+        <select id="PaymentMethod">
+          <option>Electronic check</option>
+          <option>Mailed check</option>
+          <option>Bank transfer (automatic)</option>
+          <option>Credit card (automatic)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <button id="predictBtn" onclick="predict()">🔮 Predict Churn</button>
+
+  <div class="loading" id="loading">⏳ Analyzing customer data...</div>
+
+  <div class="result" id="result">
+    <h3 id="riskLabel"></h3>
+    <div class="prob" id="probLabel"></div>
+    <div class="rec">
+      <strong>💡 Recommended Action:</strong>
+      <span id="recLabel"></span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+async function predict() {
+  const btn = document.getElementById('predictBtn');
+  const loading = document.getElementById('loading');
+  const result = document.getElementById('result');
+
+  btn.disabled = true;
+  loading.style.display = 'block';
+  result.style.display = 'none';
+
+  const data = {
+    gender: document.getElementById('gender').value,
+    SeniorCitizen: parseInt(document.getElementById('SeniorCitizen').value),
+    Partner: document.getElementById('Partner').value,
+    Dependents: document.getElementById('Dependents').value,
+    tenure: parseInt(document.getElementById('tenure').value),
+    PhoneService: document.getElementById('PhoneService').value,
+    MultipleLines: document.getElementById('MultipleLines').value,
+    InternetService: document.getElementById('InternetService').value,
+    OnlineSecurity: document.getElementById('OnlineSecurity').value,
+    OnlineBackup: document.getElementById('OnlineBackup').value,
+    DeviceProtection: document.getElementById('DeviceProtection').value,
+    TechSupport: document.getElementById('TechSupport').value,
+    StreamingTV: document.getElementById('StreamingTV').value,
+    StreamingMovies: document.getElementById('StreamingMovies').value,
+    Contract: document.getElementById('Contract').value,
+    PaperlessBilling: document.getElementById('PaperlessBilling').value,
+    PaymentMethod: document.getElementById('PaymentMethod').value,
+    MonthlyCharges: parseFloat(document.getElementById('MonthlyCharges').value),
+    TotalCharges: parseFloat(document.getElementById('TotalCharges').value)
+  };
+
+  try {
+    // Change this URL after AWS deployment
+    const response = await fetch('http://localhost:8000/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const res = await response.json();
+
+    result.className = 'result';
+    if (res.risk_level === 'HIGH RISK') result.classList.add('high');
+    else if (res.risk_level === 'MEDIUM RISK') result.classList.add('medium');
+    else result.classList.add('low');
+
+    document.getElementById('riskLabel').textContent = res.risk_level;
+    document.getElementById('probLabel').textContent = res.churn_probability + '% Churn Probability';
+    document.getElementById('recLabel').textContent = res.recommendation;
+
+    result.style.display = 'block';
+  } catch (err) {
+    alert('Error: Make sure your FastAPI server is running on localhost:8000');
+  }
+
+  btn.disabled = false;
+  loading.style.display = 'none';
+}
+</script>
+</body>
+</html>
